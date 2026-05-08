@@ -1,0 +1,19 @@
+{
+  "name": "Utrecht Style",
+  "short_name": "Utrecht Style",
+  "description": "Daily weather and outfit recommendations for Utrecht, Netherlands",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Utrecht Style">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <title>Utrecht Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0b0b0f;
+      --card:         rgba(255,255,255,0.04);
+      --card-border:  rgba(255,255,255,0.08);
+      --accent:       #c9a87a;
+      --accent-dim:   rgba(201,168,122,0.12);
+      --accent-glow:  rgba(201,168,122,0.25);
+      --text:         #f0efe8;
+      --text-muted:   #6b6b7a;
+      --text-dim:     #3e3e4e;
+      --alert-red:    rgba(210,100,95,0.12);
+      --alert-border: rgba(210,100,95,0.25);
+      --alert-text:   #e8a8a5;
+    }
+
+    html { height: 100%; background: var(--bg); }
+
+    body {
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+               env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+
+    /* ── Layout ─────────────────────────────────────────────────── */
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 0 24px 56px;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    .header {
+      padding-top: 64px;
+    }
+
+    .city-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .date-display {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.15;
+      margin-top: 6px;
+    }
+
+    /* ── Weather hero ────────────────────────────────────────────── */
+    .weather-hero {
+      margin-top: 44px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .temp-block {}
+
+    .temp-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 100px;
+      font-weight: 300;
+      line-height: 0.88;
+      color: var(--text);
+      letter-spacing: -3px;
+    }
+
+    .temp-deg {
+      font-size: 36px;
+      vertical-align: super;
+      color: var(--accent);
+      letter-spacing: 0;
+    }
+
+    .temp-sub {
+      display: flex;
+      gap: 14px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .feels {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hi-lo {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hi-lo span:first-child { color: var(--accent); }
+
+    .weather-emoji {
+      font-size: 68px;
+      line-height: 1;
+      margin-top: 4px;
+      filter: drop-shadow(0 0 24px var(--accent-glow));
+    }
+
+    .condition-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-top: 18px;
+    }
+
+    /* ── Stat pills ──────────────────────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .stat-label {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text);
+      margin-top: 4px;
+      line-height: 1;
+    }
+
+    .stat-unit {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── Divider ─────────────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      margin: 44px 0;
+      background: linear-gradient(90deg, transparent, var(--card-border) 25%,
+                                          var(--card-border) 75%, transparent);
+    }
+
+    /* ── Outfit section ──────────────────────────────────────────── */
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    /* ── Outfit item cards ───────────────────────────────────────── */
+    .outfit-list {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .outfit-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      opacity: 0;
+      animation: slideUp 0.45s ease forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .outfit-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .outfit-text { flex: 1; }
+
+    .outfit-cat {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .outfit-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* ── Style note ──────────────────────────────────────────────── */
+    .style-note {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--accent-dim), rgba(201,168,122,0.04));
+      border: 1px solid rgba(201,168,122,0.18);
+      border-radius: 18px;
+      padding: 20px 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .style-note-eyebrow {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .style-note-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text);
+      margin-top: 6px;
+      line-height: 1.55;
+    }
+
+    /* ── Weather alerts ──────────────────────────────────────────── */
+    .alert {
+      margin-top: 10px;
+      background: var(--alert-red);
+      border: 1px solid var(--alert-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .alert-emoji { font-size: 18px; flex-shrink: 0; padding-top: 1px; }
+
+    .alert-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--alert-text);
+      line-height: 1.45;
+    }
+
+    /* ── Loading ─────────────────────────────────────────────────── */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 85vh;
+      gap: 18px;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 1.5px solid var(--card-border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    /* ── Error ───────────────────────────────────────────────────── */
+    .error-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 65vh;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .error-icon { font-size: 44px; }
+
+    .error-msg {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .retry-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 28px;
+      border-radius: 100px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .retry-btn:active { background: var(--accent-dim); }
+
+    /* ── Fade-in for whole app ───────────────────────────────────── */
+    .fade-in {
+      opacity: 0;
+      animation: fadeIn 0.7s ease 0.1s forwards;
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading">
+    <div class="spinner"></div>
+    <p class="loading-text">Reading the Utrecht skies…</p>
+  </div>
+</div>
+
+<script>
+const LAT = 52.0907;
+const LON = 5.1214;
+const API = `https://api.open-meteo.com/v1/forecast`
+  + `?latitude=${LAT}&longitude=${LON}`
+  + `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation`
+  + `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code`
+  + `&timezone=Europe%2FAmsterdam&forecast_days=1`;
+
+const WMO = {
+  0:  ['Clear sky',          '☀️'],
+  1:  ['Mainly clear',       '🌤️'],
+  2:  ['Partly cloudy',      '⛅'],
+  3:  ['Overcast',           '☁️'],
+  45: ['Foggy',              '🌫️'],
+  48: ['Icy fog',            '🌫️'],
+  51: ['Light drizzle',      '🌦️'],
+  53: ['Drizzle',            '🌦️'],
+  55: ['Heavy drizzle',      '🌧️'],
+  61: ['Light rain',         '🌧️'],
+  63: ['Rain',               '🌧️'],
+  65: ['Heavy rain',         '🌧️'],
+  71: ['Light snow',         '🌨️'],
+  73: ['Snow',               '❄️'],
+  75: ['Heavy snow',         '❄️'],
+  77: ['Snow grains',        '🌨️'],
+  80: ['Rain showers',       '🌦️'],
+  81: ['Heavy showers',      '🌧️'],
+  82: ['Storm showers',      '⛈️'],
+  85: ['Snow showers',       '🌨️'],
+  86: ['Heavy snow showers', '❄️'],
+  95: ['Thunderstorm',       '⛈️'],
+  96: ['Thunderstorm',       '⛈️'],
+  99: ['Severe storm',       '⛈️'],
+};
+
+function wmo(code) {
+  return WMO[code] || ['Variable', '🌡️'];
+}
+
+function outfit(temp, code, windKph, precipProb) {
+  const rainy  = [51,53,55,61,63,65,80,81,82].includes(code);
+  const snowy  = [71,73,75,77,85,86].includes(code);
+  const stormy = [95,96,99].includes(code);
+  const sunny  = code === 0 || code === 1;
+  const windy  = windKph > 28;
+  const willRain = precipProb > 55;
+
+  let base, layer, bottom, shoes, bag, acc, note;
+  const alerts = [];
+
+  if (temp <= 0) {
+    base   = 'Thermal base layer with a ribbed turtleneck in ivory or camel';
+    layer  = 'Your heaviest wool or cashmere coat — belted, structured';
+    bottom = 'Tailored wool trousers or leather-look slim trousers';
+    shoes  = 'Knee-high leather boots, flat or low block heel';
+    bag    = 'Structured leather tote in cognac or black';
+    acc    = 'Oversized cashmere scarf, leather gloves, simple gold earrings';
+    note   = 'Dress in one tone — all camel, all ivory, or all black. Monochrome in the cold reads as intentional luxury.';
+  } else if (temp <= 7) {
+    base   = 'Ribbed mock-neck knit in cream, camel, or deep burgundy';
+    layer  = 'Classic wool or cashmere coat, belted at the waist for shape';
+    bottom = 'Wide-leg tailored trousers or dark straight-leg jeans';
+    shoes  = 'Ankle boots or chelsea boots in smooth leather';
+    bag    = 'Structured top-handle bag or leather tote';
+    acc    = 'Cashmere scarf, simple gold jewellery, a wool beret if the mood strikes';
+    note   = 'A belted coat defines the silhouette in the cold — never leave it hanging open. The waist is everything.';
+  } else if (temp <= 12) {
+    base   = 'Fine-knit or silk blouse tucked neatly into your bottoms';
+    layer  = 'Tailored trench coat in camel or stone, or a mid-weight wool blazer';
+    bottom = 'Straight or wide-leg trousers in navy, stone, or charcoal';
+    shoes  = 'Loafers or ankle boots in leather or suede';
+    bag    = 'Structured crossbody or top-handle in a neutral tone';
+    acc    = 'Light silk scarf, small gold earrings or a delicate chain necklace';
+    note   = 'This is where the trench coat earns its place. Choose camel or stone and let it carry the entire look.';
+  } else if (temp <= 17) {
+    base   = 'Silk blouse, fitted crewneck, or a polished fine-knit top';
+    layer  = 'Longline blazer in oat, camel, or charcoal — oversized but tailored';
+    bottom = 'Tailored trousers, a fluid midi skirt, or clean dark jeans';
+    shoes  = 'Loafers, ballet flats, or block-heel mules';
+    bag    = 'Structured leather shoulder bag or a sleek top-handle';
+    acc    = 'Silk scarf loosely tied, dainty jewellery, light sunglasses';
+    note   = 'This is blazer weather. Wear it as your only outerwear over a simple top — the restraint is the point.';
+  } else if (temp <= 22) {
+    base   = 'Light silk or linen blouse, a wrap dress, or a fitted knit top';
+    layer  = 'Linen blazer or open cardigan — optional but elegant';
+    bottom = 'Midi skirt in linen or silk, or tailored trousers in a lighter fabric';
+    shoes  = 'Ballet flats, mules, or a low-heeled sandal';
+    bag    = 'Woven tote, structured leather bag, or a raffia clutch';
+    acc    = 'Sunglasses, gold jewellery, a light scarf folded in your bag for a breeze';
+    note   = 'Reach for ecru, soft blue, or blush. Linen and silk in warm weather need nothing else — let the fabric do the talking.';
+  } else if (temp <= 27) {
+    base   = 'Linen shirt dress, silk slip dress, or a clean fitted linen top';
+    layer  = 'No layer needed — carry a light wrap for air-conditioned spaces';
+    bottom = 'Flowing midi skirt, tailored linen trousers, or wear a dress';
+    shoes  = 'Strappy sandals, espadrilles, or open-toe mules';
+    bag    = 'Raffia or woven bag — effortlessly chic in the warmth';
+    acc    = 'Oversized sunglasses, gold jewellery, a straw hat if spending time outdoors';
+    note   = 'Keep it breathable and unfussy. The most stylish summer looks are always the simplest — one statement piece, nothing more.';
+  } else {
+    base   = 'Minimal linen or fine cotton dress — as little fabric as you can carry beautifully';
+    layer  = 'Nothing — confidence is your only layer today';
+    bottom = 'Worn as part of the dress, or wide-leg linen trousers';
+    shoes  = 'Flat leather sandals or elegant thong sandals';
+    bag    = 'Compact crossbody or a woven clutch';
+    acc    = 'Large sunglasses, a single gold chain, a wide-brim hat if you\'ll be in the sun';
+    note   = 'Hot days demand restraint. One statement accessory is enough — let the simplicity and the heat speak for themselves.';
+  }
+
+  if (rainy || willRain || stormy) {
+    layer = 'Structured waterproof trench coat — your most elegant rain defence';
+    shoes = 'Ankle boots in treated leather or a sleek waterproof chelsea boot';
+    acc  += ' — a compact umbrella in black or transparent dome';
+    alerts.push(['🌂', 'Suede and open shoes are off the table today. A beautiful umbrella is entirely non-negotiable.']);
+  }
+
+  if (snowy) {
+    layer = 'Your heaviest coat, belted — wool or quilted, maximum warmth';
+    shoes = 'Lined knee-high boots or flat leather ankle boots, hem above snow level';
+    alerts.push(['❄️', 'Keep hems above the snow line — slim or tucked trousers read the most polished today.']);
+  }
+
+  if (windy && !rainy && temp > 12) {
+    alerts.push(['💨', 'It\'s gusty today — swap the midi skirt for tailored trousers to stay polished when the wind picks up.']);
+  }
+
+  if (sunny && temp > 17) {
+    alerts.push(['✨', 'A glorious day to let a silk scarf or a statement earring do the talking — choose one and commit to it.']);
+  }
+
+  return { base, layer, bottom, shoes, bag, acc, note, alerts };
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function render(data) {
+  const c    = data.current;
+  const d    = data.daily;
+  const now  = new Date();
+  const temp = Math.round(c.temperature_2m);
+  const feel = Math.round(c.apparent_temperature);
+  const code = c.weather_code;
+  const wind = Math.round(c.wind_speed_10m);
+  const prob = d.precipitation_probability_max[0] ?? 0;
+  const hi   = Math.round(d.temperature_2m_max[0]);
+  const lo   = Math.round(d.temperature_2m_min[0]);
+
+  const [label, emoji] = wmo(code);
+  const o = outfit(temp, code, wind, prob);
+
+  const items = [
+    ['🧥', 'Outerwear',    o.layer  ],
+    ['👚', 'Top',          o.base   ],
+    ['👖', 'Bottom',       o.bottom ],
+    ['👟', 'Shoes',        o.shoes  ],
+    ['👜', 'Bag',          o.bag    ],
+    ['💎', 'Accessories',  o.acc    ],
+  ];
+
+  const cardsHTML = items.map(([ic, cat, desc], i) => `
+    <div class="outfit-card" style="animation-delay:${0.05 + i * 0.06}s">
+      <div class="outfit-icon-wrap">${ic}</div>
+      <div class="outfit-text">
+        <div class="outfit-cat">${cat}</div>
+        <div class="outfit-desc">${desc}</div>
+      </div>
+    </div>`).join('');
+
+  const alertsHTML = o.alerts.map(([ic, txt]) => `
+    <div class="alert">
+      <div class="alert-emoji">${ic}</div>
+      <div class="alert-body">${txt}</div>
+    </div>`).join('');
+
+  document.getElementById('app').innerHTML = `
+    <div class="fade-in">
+      <div class="header">
+        <div class="city-label">Utrecht · Netherlands</div>
+        <div class="date-display">${formatDate(now)}</div>
+      </div>
+
+      <div class="weather-hero">
+        <div class="temp-block">
+          <div class="temp-number">${temp}<span class="temp-deg">°</span></div>
+          <div class="temp-sub">
+            <span class="feels">Feels ${feel}°</span>
+            <span class="hi-lo"><span>↑ ${hi}°</span> <span>↓ ${lo}°</span></span>
+          </div>
+        </div>
+        <div class="weather-emoji">${emoji}</div>
+      </div>
+
+      <div class="condition-label">${label}</div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Wind</div>
+          <div class="stat-value">${wind}<span class="stat-unit"> km/h</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Rain chance</div>
+          <div class="stat-value">${prob}<span class="stat-unit">%</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Range</div>
+          <div class="stat-value" style="font-size:18px">${lo}°–${hi}°</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-eyebrow">Today's Look</div>
+      <div class="section-heading">What to Wear</div>
+
+      <div class="outfit-list">${cardsHTML}</div>
+
+      <div class="style-note" style="opacity:0;animation:slideUp 0.45s ease 0.45s forwards">
+        <div class="style-note-eyebrow">Style Note</div>
+        <div class="style-note-body">${o.note}</div>
+      </div>
+
+      ${alertsHTML}
+    </div>`;
+}
+
+async function init() {
+  try {
+    const res = await fetch(API);
+    if (!res.ok) throw new Error();
+    render(await res.json());
+  } catch {
+    document.getElementById('app').innerHTML = `
+      <div class="error-state">
+        <div class="error-icon">🌩️</div>
+        <div class="error-msg">Couldn't reach the weather service.<br>Check your connection and try again.</div>
+        <button class="retry-btn" onclick="init()">Try again</button>
+      </div>`;
+  }
+}
+
+init();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
